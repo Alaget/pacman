@@ -1,0 +1,214 @@
+import pygame, myFunc
+
+class Entity:
+    def __init__(self, pos_i, pos_j, std_frames_move, lab, size_coeff):
+        self.pos_i = pos_i
+        self.pos_j = pos_j
+        self.frames_move = std_frames_move * 1
+        self.frame = 0
+        self.vector = 1  # 1->right, 2->left, 3->down, 4->up
+        self.lab = lab
+        self.size_coeff = size_coeff
+
+    def move(self):
+        vector = self.vector
+        frame = self.frame
+        frames_speed = self.frames_move
+        j = self.pos_j
+        i = self.pos_i
+        lab_m = self.lab.m
+        if frame == frames_speed-1:
+            frame = 0
+            if vector == 1:
+                j += 1
+                if j == lab_m:
+                    j = -2
+            elif vector == 2:
+                j -= 1
+                if j == -2:
+                    j = lab_m
+            elif vector == 3:
+                i += 1
+            elif vector == 4:
+                i -= 1
+
+        self.frame = frame
+        self.pos_j = j
+        self.pos_i = i
+
+    def draw_array_pos(self, tile_size):
+        screen = pygame.display.get_surface()
+        pos_j = self.pos_j
+        pos_i = self.pos_i
+        pygame.draw.rect(screen, (255, 150, 0),
+                         ((pos_j * tile_size, pos_i * tile_size), (tile_size, tile_size)))
+
+    def draw(self, std_tile_size, size_coeff):
+        vector = self.vector
+        frame = self.frame
+        frames_anim = self.frames_anim
+        frames_speed = self.frames_move
+        pos_j = self.pos_j
+        pos_i = self.pos_i
+        size_coeff = self.size_coeff
+
+        screen = pygame.display.get_surface()
+
+        if vector == 1:
+            sprite = pygame.transform.rotate(self.sprites[int(frame%frames_anim)-1], 0)
+            screen.blit(sprite, (((pos_j*std_tile_size)-6.5+(4*2/frames_speed)*frame)*size_coeff,
+                            ((pos_i*std_tile_size)-2.5)*size_coeff))
+        elif vector == 2:
+            sprite = pygame.transform.rotate(self.sprites[int(frame%frames_anim)-1], 180)
+            screen.blit(sprite, (((pos_j*std_tile_size)+1.5-(4*2/frames_speed)*frame)*size_coeff,
+                            ((pos_i*std_tile_size)-2.5)*size_coeff))
+        elif vector == 3:
+            sprite = pygame.transform.rotate(self.sprites[int(frame%frames_anim)-1], -90)
+            screen.blit(sprite, (((pos_j*std_tile_size)-2.5)*size_coeff,
+                            ((pos_i*std_tile_size)-6.5+(4*2/frames_speed)*frame)*size_coeff))
+        elif vector == 4:
+            sprite = pygame.transform.rotate(self.sprites[int(frame%frames_anim)-1], 90)
+            screen.blit(sprite, (((pos_j*std_tile_size)-2.5)*size_coeff,
+                            ((pos_i*std_tile_size)+1.5-(4*2/frames_speed)*frame)*size_coeff))
+        else:
+            sprite = pygame.transform.rotate(self.sprites[int(frame%frames_anim)-1], 0)
+            screen.blit(sprite, (((pos_j*std_tile_size)-6.5+(4*2/frames_speed)*frame)*size_coeff,
+                            ((pos_i*std_tile_size)-2.5)*size_coeff))
+
+    def next_frame(self):
+        vector = self.vector
+        frame = self.frame
+        frames_speed = self.frames_move
+        pos_j = self.pos_j
+        pos_i = self.pos_i
+        lab_array = self.lab.array
+        lab_n = self.lab.n
+        lab_m = self.lab.m
+        if vector == 1:
+            if pos_j+1 >= lab_m or lab_array[pos_i][pos_j+1] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        elif vector == 2:
+            if pos_j-1 < 0 or lab_array[pos_i][pos_j-1] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        elif vector == 3:
+            if pos_i+1 >= lab_n or lab_array[pos_i+1][pos_j] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        elif vector == 4:
+            if pos_i-1 < 0 or lab_array[pos_i-1][pos_j] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        self.frame = frame
+
+class Pacman(Entity):
+    def __init__(self, pos_i, pos_j, std_frames_move, lab, size_coeff):
+        super().__init__(pos_i, pos_j, std_frames_move, lab, size_coeff)
+        self.frames_move = std_frames_move * 1.2
+        self.vector = -1 
+        self.next_vector = -1
+        self.frames_anim = 6  # ...1-5
+        self.sprites = myFunc.load_sprites("sprites/pacman/pacman.png", self.frames_anim, size_coeff, (0, 0, 0))
+
+    def set_vector(self):
+        vector = self.vector
+        next_vector = self.next_vector
+        pos_j = self.pos_j
+        pos_i = self.pos_i
+        lab_array = self.lab.array
+        lab_n = self.lab.n
+        lab_m = self.lab.m
+        if (0 <= pos_i <= lab_n-1 and 0 <= pos_j <= lab_m-1) and (vector == -1 or (
+            next_vector == vector or next_vector + vector == 3 or next_vector + vector == 7) or (
+            (((next_vector == 4 and lab_array[pos_i-1][pos_j] != 1) or (
+            next_vector == 3 and lab_array[pos_i+1][pos_j] != 1)) and 1 <= vector <= 2) or (
+            ((next_vector == 1 and lab_array[pos_i][pos_j+1] != 1) or (
+            next_vector == 2 and lab_array[pos_i][pos_j-1] != 1)) and 3 <= vector <= 4))):
+            vector = next_vector
+        self.vector = vector
+    
+    def dot_event(self):
+        lab_array = self.lab.array
+        lab_n = self.lab.n
+        lab_m = self.lab.m
+        pos_j = self.pos_j
+        pos_i = self.pos_i
+        if 0 <= pos_i <= lab_n-1 and 0 <= pos_j <= lab_m-1:
+            if lab_array[pos_i][pos_j] == 2:
+                lab_array[pos_i][pos_j] = 0
+                self.lab.dots -= 1
+                return 10
+            elif lab_array[pos_i][pos_j] == 3:
+                lab_array[pos_i][pos_j] = 0
+                self.lab.dots -= 1
+                return 50
+        return 0
+
+class Ghost(Entity):
+    def __init__(self, pos_i, pos_j, std_frames_move, lab, size_coeff, path, pac):
+        super().__init__(pos_i, pos_j, std_frames_move, lab, size_coeff)
+        self.frames_move = std_frames_move * 3
+        self.vector = 1
+        self.frames_anim = 2
+        self.sprites = myFunc.load_sprites(path, self.frames_anim, size_coeff, (0, 0, 0))
+        self.eyes_sprites = myFunc.load_sprites("sprites/ghosts/eyes.png", 4, size_coeff, (0, 0, 0))
+        self.pac = pac
+
+    def set_vector(self):
+        vec = self.vector
+        j = self.pos_j
+        i = self.pos_i
+        lab = self.lab.array
+        n = self.lab.n
+        m = self.lab.m
+        pac = self.pac
+        p_i = pac.pos_i
+        p_j = pac.pos_j
+
+        ways = [1,2,3,4]
+        for w in ways:
+            if vec != w and (w + vec == 3 or w + vec == 7):
+                ways.remove(w)
+                break
+        
+        if j < m-1 and lab[i][j+1] == 1:
+            if 1 in ways : ways.remove(1)
+        if j > 0 and lab[i][j-1] == 1:
+            if 2 in ways : ways.remove(2)
+        if i < n-1 and lab[i+1][j] == 1:
+            if 3 in ways : ways.remove(3)
+        if i > 0 and lab[i-1][j] == 1:
+            if 4 in ways : ways.remove(4)
+
+        if len(ways) == 0:
+            vec = ways[0]
+        else:
+            min_way = ways[0]
+            min_dist = -1
+            for w in ways:
+                dist = 0
+                if w==1:
+                    dist = myFunc.distance((i, j+1), (p_i, p_j))
+                elif w==2:
+                    dist = myFunc.distance((i, j-1), (p_i, p_j))
+                elif w==3:
+                    dist = myFunc.distance((i+1, j), (p_i, p_j))
+                elif w==4:
+                    dist = myFunc.distance((i-1, j), (p_i, p_j))
+                if min_dist == -1 or dist < min_dist:
+                    min_way = w
+                    min_dist = dist
+            vec = min_way
+        self.vector = vec
+
+    def move(self):
+        start_i = self.pos_i
+        start_j = self.pos_j
+        super().move()
+        if start_i != self.pos_i or start_j != self.pos_j:
+            self.set_vector()
