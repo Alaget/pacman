@@ -1,14 +1,9 @@
 import pygame, myFunc
 
 class Labyrinth:
-    def __init__(self, path):
+    def __init__(self, path, size_coeff):
         self.set_array(path)
-
-    def set_array(self, path): ...
-    def return_lab_img(self, tile_size, size_coeff): ...
-    def draw_net(self, tile_size): ...
-    def draw_dots(self, tile_size, size_coeff): ...
-
+        self.size_coeff = size_coeff
 
     def set_array(self, path):
         lab_file = open(path, "r")
@@ -30,9 +25,11 @@ class Labyrinth:
         self.m = m
         self.dots = dots
 
-    def return_lab_img(self, tile_size, size_coeff):
+    def return_lab_img(self):
         array = self.array
         n, m = self.n, self.m
+        size_coeff = self.size_coeff
+        tile_size = 8 * size_coeff
 
         w_corner = myFunc.load_img("sprites/walls/corner.png", size_coeff, (255,255,255))
         w_down = myFunc.load_img("sprites/walls/down.png", size_coeff, (255,255,255))
@@ -102,22 +99,25 @@ class Labyrinth:
                             #     screen.blit(pygame.transform.rotate(w_up, -90), (j*tile_size, i*tile_size))
         return screen.copy()
 
-    def draw_net(self, tile_size):
+    def draw_net(self):
         n, m = self.n, self.m
+        tile_size = self.size_coeff
         screen = pygame.display.get_surface()
         for i in range(n):
             for j in range(m):
                 pygame.draw.rect(screen, (100,100,100), ((j*tile_size, i*tile_size), (tile_size, tile_size)), 1)
 
-    def draw_dots(self, tile_size, size_coeff):
+    def draw_dots(self):
         array = self.array
         n, m = self.n, self.m
+        size_coeff = self.size_coeff
+        tile_size = 8*size_coeff
         dot = myFunc.load_img("sprites/dots/dot.png", size_coeff, (0,0,0))
         dot_charge = myFunc.load_img("sprites/dots/dot_charge.png", size_coeff, (0, 0, 0))
         screen = pygame.display.get_surface()
         for i in range(n):
             for j in range(m):
                 if array[i][j] == 2:
-                    screen.blit(dot, (j*tile_size, i*tile_size))
+                    screen.blit(dot, (j * tile_size, i * tile_size))
                 if array[i][j] == 3:
                     screen.blit(dot_charge, (j * tile_size, i * tile_size))
