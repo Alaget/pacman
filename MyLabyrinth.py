@@ -2,6 +2,7 @@ import pygame, myFunc
 
 class Labyrinth:
     def __init__(self, path, size_coeff):
+        self.path = path
         self.set_array(path)
         self.size_coeff = size_coeff
 
@@ -101,7 +102,7 @@ class Labyrinth:
 
     def draw_net(self):
         n, m = self.n, self.m
-        tile_size = self.size_coeff
+        tile_size = 8 * self.size_coeff
         screen = pygame.display.get_surface()
         for i in range(n):
             for j in range(m):
@@ -121,3 +122,6 @@ class Labyrinth:
                     screen.blit(dot, (j * tile_size, i * tile_size))
                 if array[i][j] == 3:
                     screen.blit(dot_charge, (j * tile_size, i * tile_size))
+
+    def restart(self):
+        self.set_array(self.path)

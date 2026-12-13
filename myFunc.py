@@ -1,26 +1,15 @@
 import pygame, math
 
 font_path = "undertale-font-rus-eng.otf"
-def blit_text(text, pos, color, size): ...
-def get_size_text(text, size): ...
-
-def any_key(running): ...
-
-def load_img(path, size_coefficient, color_key): ...
-def load_sprites(path_base, n, size_coefficient, color_key): ...
-
-def distance(point1, point2): ...
-
-
 def blit_text(text, pos, color, size):
     screen = pygame.display.get_surface()
     font = pygame.font.Font(font_path, size)
     tt=font.render(text, True, color)
     screen.blit(tt, pos)
-
 def get_size_text(text, size):
     font = pygame.font.Font(font_path, size)
     return font.size(text)
+
 
 def any_key(running):
     for event in pygame.event.get():
