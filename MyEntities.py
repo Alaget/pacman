@@ -185,7 +185,7 @@ class Ghost(Entity):
         self.frames_anim_ghost = 2
         self.sprites_ghost = myFunc.load_sprites(path, self.frames_anim_ghost, size_coeff, (0, 0, 0))
         self.sprites_eyes = myFunc.load_sprites("sprites/ghosts/eyes.png", 4, size_coeff, (0, 0, 0))
-        self.sprites_afraid = myFunc.load_sprites("sprites/ghosts/afraid.png", self.frames_anim_afraid, size_coeff, (0, 0, 0))
+        self.sprites_afraid = myFunc.load_sprites("sprites/ghosts/afraid.png", self.frames_anim_ghost, size_coeff, (0, 0, 0))
         self.size_sprite = self.sprites_ghost[0].get_size()
         self.pac = pac
         self.state = 1
