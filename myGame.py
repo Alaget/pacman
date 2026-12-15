@@ -1,9 +1,9 @@
 import pygame, myFunc, MyLabyrinth, MyEntities
 
 def game():
-    fps = 50
+    fps = 30
     std_speed_tile_in_sec = 11
-    std_frames_move = fps // std_speed_tile_in_sec
+    std_frames_move = fps / std_speed_tile_in_sec
     clock = pygame.time.Clock()
     
     size_coeff = 2.5
