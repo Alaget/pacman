@@ -1,4 +1,4 @@
-import pygame, myFunc
+import pygame, myFunc, random
 
 class Entity:
     def __init__(self, pos_i, pos_j, std_frames_move, lab, size_coeff):
@@ -74,7 +74,7 @@ class Entity:
         screen = pygame.display.get_surface()
         pos_j = self.pos_j
         pos_i = self.pos_i
-        tile_size = self.size_coeff
+        tile_size = 8 * self.size_coeff
         pygame.draw.rect(screen, (255, 150, 0),
                          ((pos_j * tile_size, pos_i * tile_size), (tile_size, tile_size)))
 
@@ -179,7 +179,7 @@ class Pacman(Entity):
         self.next_vector = -1
 
 class Ghost(Entity):
-    def __init__(self, pos_i, pos_j, std_frames_move, lab, size_coeff, path, pac):
+    def __init__(self, pos_i, pos_j, std_frames_move, lab, size_coeff, path, tactic, pac, partner=None):
         super().__init__(pos_i, pos_j, std_frames_move, lab, size_coeff)
         self.frames_move = std_frames_move * 1.67
         self.frames_anim_ghost = 2
@@ -187,18 +187,20 @@ class Ghost(Entity):
         self.sprites_eyes = myFunc.load_sprites("sprites/ghosts/eyes.png", 4, size_coeff, (0, 0, 0))
         self.sprites_afraid = myFunc.load_sprites("sprites/ghosts/afraid.png", self.frames_anim_ghost, size_coeff, (0, 0, 0))
         self.size_sprite = self.sprites_ghost[0].get_size()
+        self.tactic = tactic
+        self.partner = partner
         self.pac = pac
-        self.state = 1
+        self.state = 0
 
-    def set_vector(self, target_i, target_j):
+    def set_vector(self, target_pos):
         vec = self.vector
         j = self.pos_j
         i = self.pos_i
         lab = self.lab.array
         n = self.lab.n
         m = self.lab.m
-        t_i = target_i
-        t_j = target_j
+        t_i ,t_j = target_pos
+        state = self.state
 
         ways = [1,2,3,4]
         for w in ways:
@@ -215,8 +217,10 @@ class Ghost(Entity):
         if i > 0 and lab[i-1][j] == 1:
             if 4 in ways : ways.remove(4)
 
-        if len(ways) == 0:
+        if len(ways) == 1:
             vec = ways[0]
+        elif state == 1:
+            vec = ways[random.randrange(0, len(ways)-1, 1)]
         else:
             min_way = ways[0]
             min_dist = -1
@@ -276,7 +280,7 @@ class Ghost(Entity):
             sprite_eyes = sprites_eyes[num_sprite_eyes]
             screen.blit(sprite_eyes, (pos_std_x*size_coeff, pos_std_y*size_coeff))
 
-    def move(self, target_i, target_j):
+    def move(self):
         start_i = self.pos_i
         start_j = self.pos_j
         super().move()
@@ -284,9 +288,10 @@ class Ghost(Entity):
         i = self.pos_i
         j = self.pos_j
         m = self.lab.m
+        tactic = self.tactic
         if (vec == -1 or start_i != i or start_j != j) and (
             0 <= j <= m-1):
-            self.set_vector(target_i, target_j)
+            self.set_vector(tactic(self))
 
     def damage_event(self):
         pac_i = self.pac.pos_i
@@ -297,5 +302,78 @@ class Ghost(Entity):
             return True
         return False
 
+class Ghosts:
+    def __init__(self, ghosts_config, path_base, std_frames_move, lab, size_coeff, pac):
+        self.n = len(ghosts_config)
+        self.ghosts = []
+        for i in range(self.n):
+            pos_i, pos_j = ghosts_config[i]["start_pos"]
+            path = path_base + ghosts_config[i]["path"]
+            tactic = ghosts_config[i]["tactic"]
+            partner = None
+            partner_ind = ghosts_config[i]["partner_ind"]
+            if partner_ind != None:
+                partner = self.ghosts[partner_ind]
+            ghost = Ghost(pos_i, pos_j, std_frames_move, lab, size_coeff, path, tactic, pac, partner)
+            self.ghosts.append(ghost)
 
+    def next_frame(self):
+        for ghost in self.ghosts:
+            ghost.next_frame()
+
+    def move(self):
+        for ghost in self.ghosts:
+            ghost.move()  
     
+    def draw(self):
+        for ghost in self.ghosts:
+            ghost.draw()
+
+    def damage_event(self):
+        for ghost in self.ghosts:
+            if ghost.damage_event():
+                return True
+        return False
+
+    def restart(self):
+        for ghost in self.ghosts:
+            ghost.restart()
+
+def tactic_chase(self):
+    return self.pac.pos_i, self.pac.pos_j
+
+def tactic_foresight(self):
+    targ_i = self.pac.pos_i
+    targ_j = self.pac.pos_j
+    pac_vect = self.pac.vector
+    if pac_vect == 1:
+        targ_j += 4
+    elif pac_vect == 2:
+        targ_j -= 4
+    elif pac_vect == 3:
+        targ_i += 4
+    elif pac_vect == 4:
+        targ_i -= 4
+    return targ_i, targ_i
+
+def tactic_teamwork(self):
+    opor_i = self.pac.pos_i
+    opor_j = self.pac.pos_j
+    pac_vect = self.pac.vector
+    partner = self.partner
+    if pac_vect == 1:
+        opor_j += 2
+    elif pac_vect == 2:
+        opor_j -= 2
+    elif pac_vect == 3:
+        opor_i += 2
+    elif pac_vect == 4:
+        opor_i -= 2
+    t_i = partner.pos_i - (partner.pos_i - opor_i)*2
+    t_j = partner.pos_j - (partner.pos_j - opor_j)*2
+    return t_i, t_j
+
+def tactic_distance(self):
+    if myFunc.distance((self.pos_j, self.pos_i), (self.pac.pos_j, self.pac.pos_i)) < 8:
+        return 31, 1
+    return self.pac.pos_i, self.pac.pos_j

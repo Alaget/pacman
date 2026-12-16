@@ -15,12 +15,12 @@ def game():
     lab_img = lab.return_lab_img()    
 
     pac = MyEntities.Pacman(20, 14, std_frames_move, lab, size_coeff)
-
-    red = MyEntities.Ghost(4, 26, std_frames_move, lab, size_coeff, "sprites/ghosts/red.png", pac)
-    pink = MyEntities.Ghost(4, 1, std_frames_move, lab, size_coeff, "sprites/ghosts/pink.png", pac)
-    blue = MyEntities.Ghost(31, 26, std_frames_move, lab, size_coeff, "sprites/ghosts/blue.png", pac)
-    orange = MyEntities.Ghost(31, 1, std_frames_move, lab, size_coeff, "sprites/ghosts/orange.png", pac)
-    ghosts = [red, pink, blue, orange]
+    
+    ghosts_config = [{"path": "red.png", "start_pos": [4, 26], "tactic": MyEntities.tactic_chase, "partner_ind": None},
+                      {"path": "pink.png", "start_pos": [4, 1], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
+                      {"path": "blue.png", "start_pos": [31, 26], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
+                      {"path": "orange.png", "start_pos": [31, 1], "tactic": MyEntities.tactic_distance, "partner_ind": None}]
+    ghosts = MyEntities.Ghosts(ghosts_config, "sprites/ghosts/", std_frames_move, lab, size_coeff, pac)
 
     lives = 2
     score = 0
@@ -54,53 +54,16 @@ def game():
         pac.next_frame()
         pac.move() 
         pac.draw()
-        # pac.draw_array_pos(tile_size)
+        # pac.draw_array_pos()
 
+        ghosts.next_frame()
+        ghosts.move()
+        ghosts.draw()
 
-        red.move(pac.pos_i, pac.pos_j)
-
-        pink_targ_i = pac.pos_i
-        pink_targ_j = pac.pos_j
-        if pac.vector == 1:
-            pink_targ_j += 4
-        elif pac.vector == 2:
-            pink_targ_j -= 4
-        elif pac.vector == 3:
-            pink_targ_i += 4
-        elif pac.vector == 4:
-            pink_targ_i -= 4
-        pink.move(pink_targ_j, pink_targ_j)
-
-        opor_i = pac.pos_i
-        opor_j = pac.pos_j
-        if pac.vector == 1:
-            opor_j += 2
-        elif pac.vector == 2:
-            opor_j -= 2
-        elif pac.vector == 3:
-            opor_i += 2
-        elif pac.vector == 4:
-            opor_i -= 2
-        t_i = red.pos_i - (red.pos_i - opor_i)*2
-        t_j = red.pos_j - (red.pos_j - opor_j)*2
-        blue.move(t_i, t_j)
-        # pygame.draw.rect(screen, (255,255,255), ((t_j*tile_size, t_i*tile_size), (tile_size, tile_size)))
-
-        if myFunc.distance((orange.pos_j, orange.pos_i), (pac.pos_j, pac.pos_i)) < 8:
-            orange.move(31, 1)
-        else:
-            orange.move(pac.pos_i, pac.pos_j)
-
-        for ghost in ghosts:
-            ghost.next_frame()
-            ghost.draw()
-            if ghost.damage_event():
-                lives -= 1
-                pac.restart()
-                for ghost in ghosts:
-                    ghost.restart()
-            # ghost.draw_array_pos(tile_size) 
-        
+        if ghosts.damage_event():
+            lives -= 1
+            pac.restart()
+            ghosts.restart()
 
         score += pac.dot_event()
         myFunc.blit_text("Счёт", (4, int(2*size_coeff)), (255,255,255), int(11*size_coeff))
