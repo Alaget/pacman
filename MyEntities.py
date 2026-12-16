@@ -163,16 +163,16 @@ class Pacman(Entity):
         lab_m = self.lab.m
         pos_j = self.pos_j
         pos_i = self.pos_i
+        dot = 0
         if 0 <= pos_i <= lab_n-1 and 0 <= pos_j <= lab_m-1:
-            if lab_array[pos_i][pos_j] == 2:
+            if lab_array[pos_i][pos_j] != 0:
+                if lab_array[pos_i][pos_j] == 2:
+                    dot = 2
+                elif lab_array[pos_i][pos_j] == 3:
+                    dot = 3
                 lab_array[pos_i][pos_j] = 0
                 self.lab.dots -= 1
-                return 10
-            elif lab_array[pos_i][pos_j] == 3:
-                lab_array[pos_i][pos_j] = 0
-                self.lab.dots -= 1
-                return 50
-        return 0
+        return dot
 
     def restart(self):
         super().restart()
@@ -220,7 +220,7 @@ class Ghost(Entity):
         if len(ways) == 1:
             vec = ways[0]
         elif state == 1:
-            vec = ways[random.randrange(0, len(ways)-1, 1)]
+            vec = ways[random.randrange(0, len(ways), 1)]
         else:
             min_way = ways[0]
             min_dist = -1
@@ -293,7 +293,7 @@ class Ghost(Entity):
             0 <= j <= m-1):
             self.set_vector(tactic(self))
 
-    def damage_event(self):
+    def collision_event(self):
         pac_i = self.pac.pos_i
         pac_j = self.pac.pos_j
         i = self.pos_i
@@ -301,6 +301,10 @@ class Ghost(Entity):
         if pac_i == i and pac_j == j:
             return True
         return False
+
+    def restart(self):
+        super().restart()
+        self.state = 0
 
 class Ghosts:
     def __init__(self, ghosts_config, path_base, std_frames_move, lab, size_coeff, pac):
@@ -318,26 +322,25 @@ class Ghosts:
             self.ghosts.append(ghost)
 
     def next_frame(self):
-        for ghost in self.ghosts:
-            ghost.next_frame()
+        for ghost in self.ghosts: ghost.next_frame()
 
     def move(self):
-        for ghost in self.ghosts:
-            ghost.move()  
+        for ghost in self.ghosts: ghost.move()  
     
     def draw(self):
-        for ghost in self.ghosts:
-            ghost.draw()
+        for ghost in self.ghosts: ghost.draw()
 
-    def damage_event(self):
-        for ghost in self.ghosts:
-            if ghost.damage_event():
-                return True
-        return False
+    def collision_event(self):
+        for i, ghost in enumerate(self.ghosts):
+            if ghost.collision_event():
+                return i
+        return -1
 
     def restart(self):
-        for ghost in self.ghosts:
-            ghost.restart()
+        for ghost in self.ghosts: ghost.restart()
+
+    def set_afraid(self):
+        for ghost in self.ghosts: ghost.state = 1
 
 def tactic_chase(self):
     return self.pac.pos_i, self.pac.pos_j

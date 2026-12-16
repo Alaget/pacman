@@ -1,7 +1,7 @@
 import pygame, myFunc, MyLabyrinth, MyEntities
 
 def game():
-    fps = 30
+    fps = 60
     std_speed_tile_in_sec = 11
     std_frames_move = fps / std_speed_tile_in_sec
     clock = pygame.time.Clock()
@@ -60,12 +60,23 @@ def game():
         ghosts.move()
         ghosts.draw()
 
-        if ghosts.damage_event():
-            lives -= 1
-            pac.restart()
-            ghosts.restart()
+        ghost_i = ghosts.collision_event()
+        if ghost_i != -1:
+            ghost = ghosts.ghosts[ghost_i]
+            if ghost.state == 0:
+                lives -= 1
+                pac.restart()
+                ghosts.restart()
+            elif ghost.state == 1:
+                ghost.restart()
 
-        score += pac.dot_event()
+        dot_type = pac.dot_event()
+        if dot_type != 0:
+            if dot_type == 2:
+                score += 10
+            elif dot_type == 3:
+                score += 50
+                ghosts.set_afraid()
         myFunc.blit_text("Счёт", (4, int(2*size_coeff)), (255,255,255), int(11*size_coeff))
         myFunc.blit_text(str(score), (4, int(14*size_coeff)), (255,255,255), int(9*size_coeff))
 
@@ -73,7 +84,7 @@ def game():
             life_img = myFunc.load_img("sprites/pacman/pacman3.png", size_coeff, (0,0,0))
             screen.blit(life_img, (i*13*size_coeff, scr_size[1]-13*size_coeff))
 
-        pygame.display.flip()
-
         if lab.dots == 0 or lives < 0:
             running = False
+
+        pygame.display.flip()
