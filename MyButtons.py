@@ -1,7 +1,8 @@
 import pygame, myFunc
 
 class Buttons:
-    buttons = []
+    def __init__(self):
+        self.buttons = []
     def show_buttons(self):
         for button in self.buttons:
             button.show()

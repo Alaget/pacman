@@ -1,4 +1,4 @@
-import pygame, myFunc, MyLabyrinth, MyEntities
+import pygame, myFunc, MyLabyrinth, MyEntities, mySaveResults
 
 def game():
     fps = 60
@@ -15,11 +15,12 @@ def game():
     lab_img = lab.return_lab_img()    
 
     pac = MyEntities.Pacman(20, 14, std_frames_move, lab, size_coeff)
-    
-    ghosts_config = [{"path": "red.png", "start_pos": [4, 26], "tactic": MyEntities.tactic_chase, "partner_ind": None},
-                      {"path": "pink.png", "start_pos": [4, 1], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
-                      {"path": "blue.png", "start_pos": [31, 26], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
-                      {"path": "orange.png", "start_pos": [31, 1], "tactic": MyEntities.tactic_distance, "partner_ind": None}]
+
+    # углы: [4, 26], [4, 1], [31, 26], [31, 1],
+    ghosts_config = [{"path": "red.png", "start_pos": [17, 12], "tactic": MyEntities.tactic_chase, "partner_ind": None},
+                      {"path": "pink.png", "start_pos": [17, 13], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
+                      {"path": "blue.png", "start_pos": [17, 14], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
+                      {"path": "orange.png", "start_pos": [17, 15], "tactic": MyEntities.tactic_distance, "partner_ind": None}]
     ghosts = MyEntities.Ghosts(ghosts_config, "sprites/ghosts/", std_frames_move, lab, size_coeff, pac)
 
     lives = 2
@@ -41,6 +42,8 @@ def game():
                 elif event.key == pygame.K_UP:
                     pac.next_vector = 4
                 elif event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_p:
                     while myFunc.any_key(True) : pass
                                     
         delta = clock.tick(fps) / 1000.0
@@ -59,8 +62,10 @@ def game():
         ghosts.next_frame()
         ghosts.move()
         ghosts.draw()
+        ghosts.time_events()
 
         ghost_i = ghosts.collision_event()
+        ghost_strick = 0
         if ghost_i != -1:
             ghost = ghosts.ghosts[ghost_i]
             if ghost.state == 0:
@@ -69,6 +74,8 @@ def game():
                 ghosts.restart()
             elif ghost.state == 1:
                 ghost.restart()
+                ghost_strick += 1
+                score += 2**ghost_strick * 100
 
         dot_type = pac.dot_event()
         if dot_type != 0:
@@ -76,7 +83,9 @@ def game():
                 score += 10
             elif dot_type == 3:
                 score += 50
+                ghost_strick *= 0
                 ghosts.set_afraid()
+
         myFunc.blit_text("Счёт", (4, int(2*size_coeff)), (255,255,255), int(11*size_coeff))
         myFunc.blit_text(str(score), (4, int(14*size_coeff)), (255,255,255), int(9*size_coeff))
 
@@ -88,3 +97,5 @@ def game():
             running = False
 
         pygame.display.flip()
+
+    mySaveResults.save_results(score)

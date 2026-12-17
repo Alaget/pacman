@@ -1,0 +1,61 @@
+import pygame, myFunc, MyButtons
+
+def save_results(score):
+    scr_size = (600, 400)
+    screen = pygame.display.set_mode(scr_size)
+
+    score_text = f"Набрано очков: {score}"
+    size_score_text = 50
+    pos_score_text = ((scr_size[0]-myFunc.get_size_text(score_text, size_score_text)[0])//2,10)
+
+    name = "---"
+    size_name = 80
+    vert_size_name = myFunc.get_size_text(name, size_name)[1]
+
+    buttons = MyButtons.Buttons()
+    size_save_button = (150, 70)
+    pos_save_button = ((scr_size[0]-size_save_button[0])//2, (scr_size[1]-size_save_button[1])//2+vert_size_name+30)
+    buttons.add_button(pos_save_button, size_save_button, (20, 20, 70), "Сохранить", (255, 255, 255))
+
+    mouse_down = False
+    mx = 0
+    my = 0
+    running = True
+    while running:
+        screen.fill((30, 30, 50))
+
+        buttons.show_buttons()
+
+        pos_name = ((scr_size[0]-myFunc.get_size_text(name, size_name)[0])//2, (scr_size[1]-vert_size_name)//2)
+        myFunc.blit_text(name, pos_name, (255,255,255), size_name)
+
+        myFunc.blit_text(score_text, pos_score_text, (255, 255, 255), size_score_text)
+
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if name == "---":
+                    name = chr(event.key)
+                else:
+                    name += chr(event.key)
+            elif event.type == pygame.MOUSEMOTION:
+                (mx, my) = event.pos
+                buttons.set_focus(mx, my)
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_down = True
+            elif event.type == pygame.MOUSEBUTTONUP:
+                if mouse_down:
+                    button_text = buttons.get_down_button(mx, my)
+                    if button_text == "Сохранить":
+                        records_file = open("Рекорды.txt", "r")
+                        lines = records_file.readlines()
+                        records_file.close()
+                        records_file = open("Рекорды.txt", "w")
+                        for line in lines:
+                            records_file.write(line)
+                        records_file.write(f"{name} {score}\n")
+                        records_file.close()
+                        running = False
+                mouse_down = False

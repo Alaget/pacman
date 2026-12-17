@@ -39,7 +39,6 @@ class Entity:
         self.pos_i = i
 
     def next_frame(self):
-
         vector = self.vector
         frame = self.frame
         frames_speed = self.frames_move
@@ -49,22 +48,22 @@ class Entity:
         lab_n = self.lab.n
         lab_m = self.lab.m
         if vector == 1:
-            if pos_j+1 >= lab_m or lab_array[pos_i][pos_j+1] != 1:
+            if pos_j+1 >= lab_m or (lab_array[pos_i][pos_j+1] != 1 and lab_array[pos_i][pos_j+1] != 5):
                 frame += 1
             else:
                 frame = frames_speed//2
         elif vector == 2:
-            if pos_j-1 < 0 or lab_array[pos_i][pos_j-1] != 1:
+            if pos_j-1 < 0 or (lab_array[pos_i][pos_j-1] != 1 and lab_array[pos_i][pos_j-1] != 5):
                 frame += 1
             else:
                 frame = frames_speed//2
         elif vector == 3:
-            if pos_i+1 >= lab_n or lab_array[pos_i+1][pos_j] != 1:
+            if pos_i+1 >= lab_n or (lab_array[pos_i+1][pos_j] != 1 and lab_array[pos_i+1][pos_j] != 5):
                 frame += 1
             else:
                 frame = frames_speed//2
         elif vector == 4:
-            if pos_i-1 < 0 or lab_array[pos_i-1][pos_j] != 1:
+            if pos_i-1 < 0 or (lab_array[pos_i-1][pos_j] != 1 and lab_array[pos_i-1][pos_j] != 5):
                 frame += 1
             else:
                 frame = frames_speed//2
@@ -107,10 +106,10 @@ class Pacman(Entity):
         i = self.pos_i
         lab_array = self.lab.array
         if vec == -1 or (next_vec == vec or next_vec + vec == 3 or next_vec + vec == 7) or (
-            (((next_vec == 4 and lab_array[i-1][j] != 1) or (
-            next_vec == 3 and lab_array[i+1][j] != 1)) and 1 <= vec <= 2) or (
-            ((next_vec == 1 and lab_array[i][j+1] != 1) or (
-            next_vec == 2 and lab_array[i][j-1] != 1)) and 3 <= vec <= 4)):
+            (((next_vec == 4 and lab_array[i-1][j] != 1 and lab_array[i-1][j] != 5) or (
+            next_vec == 3 and lab_array[i+1][j] != 1 and lab_array[i+1][j] != 5)) and 1 <= vec <= 2) or (
+            ((next_vec == 1 and lab_array[i][j+1] != 1 and lab_array[i][j+1] != 5) or (
+            next_vec == 2 and lab_array[i][j-1] != 1 and lab_array[i][j-1] != 5)) and 3 <= vec <= 4)):
             vec = next_vec
         self.vector = vec
 
@@ -191,6 +190,8 @@ class Ghost(Entity):
         self.partner = partner
         self.pac = pac
         self.state = 0
+        self.tick = pygame.time.get_ticks()
+        self.run_timer = False
 
     def set_vector(self, target_pos):
         vec = self.vector
@@ -207,14 +208,16 @@ class Ghost(Entity):
             if vec != w and (w + vec == 3 or w + vec == 7):
                 ways.remove(w)
                 break
-        
-        if j < m-1 and lab[i][j+1] == 1:
+
+        h_p_i1, h_p_j1, h_p_i2, h_p_j2 = self.lab.ghost_house_pos
+        gh_in_house = h_p_i1 <= i <= h_p_i2 and h_p_j1 <= j <= h_p_j2
+        if j < m-1 and (lab[i][j+1] == 1 or (lab[i][j+1] == 5 and not gh_in_house)):
             if 1 in ways : ways.remove(1)
-        if j > 0 and lab[i][j-1] == 1:
+        if j > 0 and (lab[i][j-1] == 1 or (lab[i][j-1] == 5 and not gh_in_house)):
             if 2 in ways : ways.remove(2)
-        if i < n-1 and lab[i+1][j] == 1:
+        if i < n-1 and (lab[i+1][j] == 1 or (lab[i+1][j] == 5 and not gh_in_house)):
             if 3 in ways : ways.remove(3)
-        if i > 0 and lab[i-1][j] == 1:
+        if i > 0 and (lab[i-1][j] == 1 or (lab[i-1][j] == 5 and not gh_in_house)):
             if 4 in ways : ways.remove(4)
 
         if len(ways) == 1:
@@ -280,6 +283,37 @@ class Ghost(Entity):
             sprite_eyes = sprites_eyes[num_sprite_eyes]
             screen.blit(sprite_eyes, (pos_std_x*size_coeff, pos_std_y*size_coeff))
 
+    def next_frame(self):
+        vector = self.vector
+        frame = self.frame
+        frames_speed = self.frames_move
+        pos_j = self.pos_j
+        pos_i = self.pos_i
+        lab_array = self.lab.array
+        lab_n = self.lab.n
+        lab_m = self.lab.m
+        if vector == 1:
+            if pos_j+1 >= lab_m or lab_array[pos_i][pos_j+1] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        elif vector == 2:
+            if pos_j-1 < 0 or lab_array[pos_i][pos_j-1] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        elif vector == 3:
+            if pos_i+1 >= lab_n or lab_array[pos_i+1][pos_j] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        elif vector == 4:
+            if pos_i-1 < 0 or lab_array[pos_i-1][pos_j] != 1:
+                frame += 1
+            else:
+                frame = frames_speed//2
+        self.frame = frame
+
     def move(self):
         start_i = self.pos_i
         start_j = self.pos_j
@@ -289,7 +323,11 @@ class Ghost(Entity):
         j = self.pos_j
         m = self.lab.m
         tactic = self.tactic
-        if (vec == -1 or start_i != i or start_j != j) and (
+        h_p_i1, h_p_j1, h_p_i2, h_p_j2 = self.lab.ghost_house_pos
+        gh_in_house = h_p_i1 <= i <= h_p_i2 and h_p_j1 <= j <= h_p_j2
+        if gh_in_house:
+            self.set_vector(self.lab.door_exit)
+        elif (vec == -1 or start_i != i or start_j != j) and (
             0 <= j <= m-1):
             self.set_vector(tactic(self))
 
@@ -305,6 +343,17 @@ class Ghost(Entity):
     def restart(self):
         super().restart()
         self.state = 0
+        self.run_timer = False
+
+    def time_events(self):
+        if self.state == 1:
+            if not self.run_timer:
+                self.tick = pygame.time.get_ticks()
+                self.run_timer = True
+            self.dt = pygame.time.get_ticks() - self.tick
+            if self.dt >= 5000:
+                self.state = 0
+                self.run_timer = False
 
 class Ghosts:
     def __init__(self, ghosts_config, path_base, std_frames_move, lab, size_coeff, pac):
@@ -340,7 +389,12 @@ class Ghosts:
         for ghost in self.ghosts: ghost.restart()
 
     def set_afraid(self):
-        for ghost in self.ghosts: ghost.state = 1
+        for ghost in self.ghosts:
+            ghost.state = 1
+            ghost.st_t = False
+
+    def time_events(self):
+        for ghost in self.ghosts: ghost.time_events()
 
 def tactic_chase(self):
     return self.pac.pos_i, self.pac.pos_j

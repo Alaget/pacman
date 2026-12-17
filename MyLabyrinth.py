@@ -20,6 +20,12 @@ class Labyrinth:
                 array[i][j] = int(array[i][j])
                 if 2 <= array[i][j] <= 3:
                     dots += 1
+        self.ghost_house_pos = lab_file.readline().split()  # i1, j1, i2, j2
+        for i in range(4):
+            self.ghost_house_pos[i] = int(self.ghost_house_pos[i])
+        self.door_exit = lab_file.readline().split()
+        for i in range(2):
+            self.door_exit[i] = int(self.door_exit[i])
         lab_file.close()
         self.array = array
         self.n = n
@@ -34,6 +40,7 @@ class Labyrinth:
 
         w_corner = myFunc.load_img("sprites/walls/corner.png", size_coeff, (255,255,255))
         w_down = myFunc.load_img("sprites/walls/down.png", size_coeff, (255,255,255))
+        w_door = myFunc.load_img("sprites/walls/door.png", size_coeff, (255, 255, 255))
         # w_up = load_img("sprites/walls/up.png", size_coefficient, (255,255,255))
 
         screen = pygame.display.get_surface()
@@ -41,30 +48,30 @@ class Labyrinth:
 
         for i in range(n):
             for j in range(m):
-                if array[i][j] == 1:
+                if array[i][j] == 1 or array[i][j] == 5:
                     left = False
                     right = False
                     up = False
                     down = False
-                    if (i != 0 and array[i-1][j] == 1):
+                    if (i != 0 and (array[i-1][j] == 1 or array[i-1][j] == 5)):
                         up = True
-                    if (j != 0 and array[i][j-1] == 1):
+                    if (j != 0 and (array[i][j-1] == 1 or array[i][j-1] == 5)):
                         left = True
-                    if (i != n-1 and array[i+1][j] == 1):
+                    if (i != n-1 and (array[i+1][j] == 1 or array[i+1][j] == 5)):
                         down = True
-                    if (j != m-1 and array[i][j+1] == 1):
+                    if (j != m-1 and (array[i][j+1] == 1 or array[i][j+1] == 5)):
                         right = True
                     ul = False
                     ur = False
                     dl = False
                     dr = False
-                    if (i != 0 and j != 0 and array[i-1][j-1] == 1):
+                    if (i != 0 and j != 0 and (array[i-1][j-1] == 1 or array[i-1][j-1] == 5)):
                         ul = True
-                    if (i != 0 and j != m-1 and array[i-1][j+1] == 1):
+                    if (i != 0 and j != m-1 and (array[i-1][j+1] == 1 or array[i-1][j+1] == 5)):
                         ur = True
-                    if (i != n-1 and j != 0 and array[i+1][j-1] == 1):
+                    if (i != n-1 and j != 0 and (array[i+1][j-1] == 1 or array[i+1][j-1] == 5)):
                         dl = True
-                    if (i != n-1 and j != m-1 and array[i+1][j+1] == 1):
+                    if (i != n-1 and j != m-1 and (array[i+1][j+1] == 1 or array[i+1][j+1] == 5)):
                         dr = True
 
                     if left and up and ((not dr and not down and not right) or (not ul)):
@@ -76,28 +83,33 @@ class Labyrinth:
                     if right and down and ((not ul and not up and not left) or (not dr)):
                         screen.blit(pygame.transform.flip(w_corner, True, True), (j*tile_size, i*tile_size))
 
+
+                    wall = w_down
+                    if array[i][j] == 5:
+                        wall = w_door
                     if (left or j == 0) and (right or j == m-1):
                         if (not down and up and (i != n-1 and (ur and ul))) or (
                             (i == 0 and not down) or (not(up or down) and (array[i-1][j] == 0 or array[i-1][j] == 5))):
-                            screen.blit(pygame.transform.rotate(w_down, 0), (j*tile_size, i*tile_size))
+                            screen.blit(pygame.transform.rotate(wall, 0), (j*tile_size, i*tile_size))
                             # if (not(up) and lab_array[i-1][j] == 5):
                             #     screen.blit(pygame.transform.rotate(w_up, 0), (j*tile_size, i*tile_size))
                         elif (not up and down and (i != 0 and (dl and dr))) or (
                             (i == n-1 and not up) or (not(up or down) and (array[i+1][j] == 0 or array[i+1][j] == 5))):
-                            screen.blit(pygame.transform.rotate(w_down, 180), (j*tile_size, i*tile_size))
+                            screen.blit(pygame.transform.rotate(wall, 180), (j*tile_size, i*tile_size))
                             # if (not(down) and lab_array[i+1][j] == 5):
                             #     screen.blit(pygame.transform.rotate(w_up, 180), (j*tile_size, i*tile_size))
                     if down and up:
                         if (not left and right and j != 0) or (
                             (j == m-1 and not left) or (not(right or left) and (array[i][j-1] == 0 or array[i][j-1] == 5))):
-                            screen.blit(pygame.transform.rotate(w_down, 90), (j*tile_size, i*tile_size))
+                            screen.blit(pygame.transform.rotate(wall, 90), (j*tile_size, i*tile_size))
                             # if (not(right) and lab_array[i][j-1] == 5):
                             #     screen.blit(pygame.transform.rotate(w_up, 90), (j*tile_size, i*tile_size))
                         elif (not right and left and j != m-1) or (
                             (j == 0 and not right) or (not(right or left) and (array[i][j+1] == 0 or array[i][j+1] == 5))):
-                            screen.blit(pygame.transform.rotate(w_down, -90), (j*tile_size, i*tile_size))
+                            screen.blit(pygame.transform.rotate(wall, -90), (j*tile_size, i*tile_size))
                             # if (not(left) and lab_array[i][j+1] == 5):
                             #     screen.blit(pygame.transform.rotate(w_up, -90), (j*tile_size, i*tile_size))
+
         return screen.copy()
 
     def draw_net(self):
