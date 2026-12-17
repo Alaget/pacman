@@ -391,7 +391,7 @@ class Ghosts:
     def set_afraid(self):
         for ghost in self.ghosts:
             ghost.state = 1
-            ghost.st_t = False
+            ghost.run_timer = False
 
     def time_events(self):
         for ghost in self.ghosts: ghost.time_events()

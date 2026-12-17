@@ -36,10 +36,11 @@ def save_results(score):
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
-                if name == "---":
-                    name = chr(event.key)
-                else:
+                if 13 <= event.key <= 122 and event.key != 32:
+                    if name == "---":
+                        name = ""
                     name += chr(event.key)
+                    print(event.key)
             elif event.type == pygame.MOUSEMOTION:
                 (mx, my) = event.pos
                 buttons.set_focus(mx, my)
