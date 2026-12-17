@@ -38,6 +38,10 @@ def menu():
                         import myHelp
                         myHelp.help()
                         pygame.display.set_mode(scr_size)
+                    elif button_text == "Рекорды":
+                        import myRecordsTable
+                        myRecordsTable.records_table()
+                        pygame.display.set_mode(scr_size)
                     elif button_text == "О разработчике":
                         import myDeveloper
                         myDeveloper.about_the_developer()

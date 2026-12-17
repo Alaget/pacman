@@ -40,7 +40,6 @@ def save_results(score):
                     if name == "---":
                         name = ""
                     name += chr(event.key)
-                    print(event.key)
             elif event.type == pygame.MOUSEMOTION:
                 (mx, my) = event.pos
                 buttons.set_focus(mx, my)
@@ -54,9 +53,9 @@ def save_results(score):
                         lines = records_file.readlines()
                         records_file.close()
                         records_file = open("Рекорды.txt", "w")
-                        for line in lines:
-                            records_file.write(line)
-                        records_file.write(f"{name} {score}\n")
+                        lines.append(f"{name} {score}\n")
+                        lines = sorted(lines, key=lambda rec: int(rec.split()[1]), reverse=True)
+                        for line in lines: records_file.write(line)
                         records_file.close()
                         running = False
                 mouse_down = False
