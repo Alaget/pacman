@@ -49,7 +49,7 @@ def save_results(score):
                 if mouse_down:
                     button_text = buttons.get_down_button(mx, my)
                     if button_text == "Сохранить":
-                        records_file = open("Рекорды.txt", "r")
+                        records_file = open("records/Рекорды.txt", "r")
                         lines = records_file.readlines()
                         records_file.close()
                         paste = True
@@ -60,7 +60,7 @@ def save_results(score):
                                     lines.pop(i)
                                 else:
                                     paste = False 
-                        records_file = open("Рекорды.txt", "w")
+                        records_file = open("records/Рекорды.txt", "w")
                         if paste:
                             lines.append(f"{name} {score}\n")
                             lines = sorted(lines, key=lambda rec: int(rec.split()[1]), reverse=True)

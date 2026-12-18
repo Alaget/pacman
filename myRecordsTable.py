@@ -1,7 +1,7 @@
 import pygame, myFunc
 
 def records_table():
-    txt = open("Рекорды.txt", "r", encoding="utf-8")
+    txt = open("records/Рекорды.txt", "r", encoding="utf-8")
     lines = txt.readlines()
     txt.close()
     for i in range(len(lines)):

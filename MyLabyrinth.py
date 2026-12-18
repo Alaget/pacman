@@ -1,10 +1,8 @@
 import pygame, myFunc
 
 class Labyrinth:
-    def __init__(self, path, size_coeff):
-        self.path = path
+    def __init__(self, size_coeff):
         self.size_coeff = size_coeff
-        self.set_array(path)
 
     def set_array(self, path):
         lab_file = open(path, "r")
@@ -20,6 +18,11 @@ class Labyrinth:
                 array[i][j] = int(array[i][j])
                 if 2 <= array[i][j] <= 3:
                     dots += 1
+        ghosts_pos = lab_file.readline().split(';')
+        for i in range(len(ghosts_pos)):
+            ghosts_pos[i] = ghosts_pos[i].split()
+            for j in range(2):
+                ghosts_pos[i][j] = int(ghosts_pos[i][j])
         self.ghost_house_pos = lab_file.readline().split()  # i1, j1, i2, j2
         for i in range(4):
             self.ghost_house_pos[i] = int(self.ghost_house_pos[i])
@@ -33,6 +36,8 @@ class Labyrinth:
         self.n = n
         self.m = m
         self.dots = dots
+
+        return ghosts_pos
 
     def return_lab_img(self):
         array = self.array
