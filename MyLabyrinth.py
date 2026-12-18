@@ -3,8 +3,8 @@ import pygame, myFunc
 class Labyrinth:
     def __init__(self, path, size_coeff):
         self.path = path
-        self.set_array(path)
         self.size_coeff = size_coeff
+        self.set_array(path)
 
     def set_array(self, path):
         lab_file = open(path, "r")
@@ -26,6 +26,8 @@ class Labyrinth:
         self.door_exit = lab_file.readline().split()
         for i in range(2):
             self.door_exit[i] = int(self.door_exit[i])
+        self.house_mid = ((self.ghost_house_pos[2]+self.ghost_house_pos[0])//2,
+                          (self.ghost_house_pos[3]+self.ghost_house_pos[1])//2)
         lab_file.close()
         self.array = array
         self.n = n

@@ -52,9 +52,18 @@ def save_results(score):
                         records_file = open("Рекорды.txt", "r")
                         lines = records_file.readlines()
                         records_file.close()
+                        paste = True
+                        for i in range(len(lines)-1, -1, -1):
+                            line_ar = lines[i].split()
+                            if line_ar[0] == name:
+                                if int(line_ar[1]) <= score:
+                                    lines.pop(i)
+                                else:
+                                    paste = False 
                         records_file = open("Рекорды.txt", "w")
-                        lines.append(f"{name} {score}\n")
-                        lines = sorted(lines, key=lambda rec: int(rec.split()[1]), reverse=True)
+                        if paste:
+                            lines.append(f"{name} {score}\n")
+                            lines = sorted(lines, key=lambda rec: int(rec.split()[1]), reverse=True)
                         for line in lines: records_file.write(line)
                         records_file.close()
                         running = False

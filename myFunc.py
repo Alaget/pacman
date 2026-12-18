@@ -40,4 +40,7 @@ def load_sprites(path_base, n, size_coefficient, color_key):
 def distance(p1, p2):
     return math.sqrt((p1[0] - p2[0])**2 + (p1[1] - p2[1])**2)
 
-
+def show_tile(pos, s_c, col=(255,0,0)):
+    i, j = pos
+    screen = pygame.display.get_surface()
+    pygame.draw.rect(screen, col, ((j*8*s_c, i*8*s_c), (8*s_c, 8*s_c)))

@@ -19,7 +19,7 @@ def records_table():
     scr_size = (max_x, sum_y)
     screen = pygame.display.set_mode(scr_size)
     screen.fill((20,40,80))
-
+    
     for i in range(len(lines)):
         line_ar = lines[i].split()
         line = line_ar[0] + " - " + line_ar[1] + " очков"

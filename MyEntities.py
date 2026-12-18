@@ -70,12 +70,7 @@ class Entity:
         self.frame = frame
     
     def draw_array_pos(self):
-        screen = pygame.display.get_surface()
-        pos_j = self.pos_j
-        pos_i = self.pos_i
-        tile_size = 8 * self.size_coeff
-        pygame.draw.rect(screen, (255, 150, 0),
-                         ((pos_j * tile_size, pos_i * tile_size), (tile_size, tile_size)))
+        myFunc.show_tile((self.pos_i, self.pos_j), self.size_coeff)
 
     def restart(self):
         self.pos_i = self.start_pos_i
@@ -192,6 +187,7 @@ class Ghost(Entity):
         self.state = 0
         self.tick = pygame.time.get_ticks()
         self.run_timer = False
+        self.frame = self.frames_move*0.8
 
     def set_vector(self, target_pos):
         vec = self.vector
@@ -211,13 +207,13 @@ class Ghost(Entity):
 
         h_p_i1, h_p_j1, h_p_i2, h_p_j2 = self.lab.ghost_house_pos
         gh_in_house = h_p_i1 <= i <= h_p_i2 and h_p_j1 <= j <= h_p_j2
-        if j < m-1 and (lab[i][j+1] == 1 or (lab[i][j+1] == 5 and not gh_in_house)):
+        if j < m-1 and (lab[i][j+1] == 1 or (lab[i][j+1] == 5 and not gh_in_house and state != 2)):
             if 1 in ways : ways.remove(1)
-        if j > 0 and (lab[i][j-1] == 1 or (lab[i][j-1] == 5 and not gh_in_house)):
+        if j > 0 and (lab[i][j-1] == 1 or (lab[i][j-1] == 5 and not gh_in_house and state != 2)):
             if 2 in ways : ways.remove(2)
-        if i < n-1 and (lab[i+1][j] == 1 or (lab[i+1][j] == 5 and not gh_in_house)):
+        if i < n-1 and (lab[i+1][j] == 1 or (lab[i+1][j] == 5 and not gh_in_house and state != 2)):
             if 3 in ways : ways.remove(3)
-        if i > 0 and (lab[i-1][j] == 1 or (lab[i-1][j] == 5 and not gh_in_house)):
+        if i > 0 and (lab[i-1][j] == 1 or (lab[i-1][j] == 5 and not gh_in_house and state != 2)):
             if 4 in ways : ways.remove(4)
 
         if len(ways) == 1:
@@ -277,8 +273,10 @@ class Ghost(Entity):
         else:
             pos_std_x = pos_std_x-2.5+frame_sprite_shift
         sprite_ghost = sprites_gh[num_sprite_gh]
-        if state == 1: sprite_ghost = sprites_afraid[num_sprite_gh]
-        screen.blit(sprite_ghost, (pos_std_x*size_coeff, pos_std_y*size_coeff))
+        if state == 1:
+            sprite_ghost = sprites_afraid[num_sprite_gh]
+        if state != 2:
+            screen.blit(sprite_ghost, (pos_std_x*size_coeff, pos_std_y*size_coeff))
         if state != 1:
             sprite_eyes = sprites_eyes[num_sprite_eyes]
             screen.blit(sprite_eyes, (pos_std_x*size_coeff, pos_std_y*size_coeff))
@@ -325,11 +323,18 @@ class Ghost(Entity):
         tactic = self.tactic
         h_p_i1, h_p_j1, h_p_i2, h_p_j2 = self.lab.ghost_house_pos
         gh_in_house = h_p_i1 <= i <= h_p_i2 and h_p_j1 <= j <= h_p_j2
-        if gh_in_house:
-            self.set_vector(self.lab.door_exit)
-        elif (vec == -1 or start_i != i or start_j != j) and (
+        state = self.state
+        if (vec == -1 or start_i != i or start_j != j) and (
             0 <= j <= m-1):
-            self.set_vector(tactic(self))
+            if state == 2:
+                if self.lab.house_mid[0] == i and self.lab.house_mid[1] == j:
+                    self.state = 0
+                else:
+                    self.set_vector(self.lab.house_mid)
+            elif gh_in_house:
+                self.set_vector(self.lab.door_exit)
+            else:
+                self.set_vector(tactic(self))
 
     def collision_event(self):
         pac_i = self.pac.pos_i
@@ -337,13 +342,14 @@ class Ghost(Entity):
         i = self.pos_i
         j = self.pos_j
         if pac_i == i and pac_j == j:
-            return True
+            return True 
         return False
 
     def restart(self):
         super().restart()
         self.state = 0
         self.run_timer = False
+        self.frame = self.frames_move*0.8
 
     def time_events(self):
         if self.state == 1:
@@ -390,11 +396,15 @@ class Ghosts:
 
     def set_afraid(self):
         for ghost in self.ghosts:
-            ghost.state = 1
+            if ghost.state == 0:
+                ghost.state = 1
             ghost.run_timer = False
 
     def time_events(self):
         for ghost in self.ghosts: ghost.time_events()
+
+    def draw_array_pos(self):
+        for ghost in self.ghosts: ghost.draw_array_pos()
 
 def tactic_chase(self):
     return self.pac.pos_i, self.pac.pos_j

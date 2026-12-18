@@ -6,7 +6,7 @@ def game():
     std_frames_move = fps / std_speed_tile_in_sec
     clock = pygame.time.Clock()
     
-    size_coeff = 2.5
+    size_coeff = 2
     tile_size = 8 * size_coeff
 
     lab = MyLabyrinth.Labyrinth("level1.txt", size_coeff)
@@ -17,18 +17,29 @@ def game():
     pac = MyEntities.Pacman(20, 14, std_frames_move, lab, size_coeff)
 
     # углы: [4, 26], [4, 1], [31, 26], [31, 1],
-    ghosts_config = [{"path": "red.png", "start_pos": [17, 12], "tactic": MyEntities.tactic_chase, "partner_ind": None},
-                      {"path": "pink.png", "start_pos": [17, 13], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
-                      {"path": "blue.png", "start_pos": [17, 14], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
+    ghosts_config = [{"path": "red.png", "start_pos": [14, 13], "tactic": MyEntities.tactic_chase, "partner_ind": None},
+                      {"path": "pink.png", "start_pos": [17, 11], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
+                      {"path": "blue.png", "start_pos": [17, 13], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
                       {"path": "orange.png", "start_pos": [17, 15], "tactic": MyEntities.tactic_distance, "partner_ind": None}]
     ghosts = MyEntities.Ghosts(ghosts_config, "sprites/ghosts/", std_frames_move, lab, size_coeff, pac)
 
     lives = 2
     score = 0
 
-    pygame.display.flip()
+    start_round = True
     running = True
     while running:
+        if start_round:
+            start_round = False
+            screen.blit(lab_img, (0,0))
+            lab.draw_dots()
+            pac.draw()
+            ghosts.draw()
+            myFunc.blit_text("Готовся!", (pac.pos_j*8*size_coeff-40*size_coeff,pac.pos_i*8*size_coeff), 
+                             (255, 255, 0), int(7*size_coeff))
+            pygame.display.flip()
+            pygame.time.delay(1300)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -63,6 +74,7 @@ def game():
         ghosts.move()
         ghosts.draw()
         ghosts.time_events()
+        # ghosts.draw_array_pos()
 
         ghost_i = ghosts.collision_event()
         ghost_strick = 0
@@ -72,8 +84,9 @@ def game():
                 lives -= 1
                 pac.restart()
                 ghosts.restart()
+                start_round = True
             elif ghost.state == 1:
-                ghost.restart()
+                ghost.state = 2
                 ghost_strick += 1
                 score += 2**ghost_strick * 100
 
@@ -95,7 +108,6 @@ def game():
 
         if lab.dots == 0 or lives < 0:
             running = False
-
         pygame.display.flip()
 
     mySaveResults.save_results(score)
