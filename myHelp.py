@@ -16,7 +16,8 @@ def help():
             max_x = size_text_line[0]
         sum_y += size_text_line[1]
     scr_size = (max_x, sum_y)
-    screen = pygame.display.set_mode(scr_size)
+    name = "Помощь"
+    screen = myFunc.set_window(scr_size, name)
     screen.fill((0,60,60))
 
     for i in range(len(lines)):

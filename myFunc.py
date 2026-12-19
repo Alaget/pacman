@@ -1,4 +1,11 @@
-import pygame, math
+import pygame, math, os
+
+def set_window(size, name):
+    screen = pygame.display.set_mode(size)
+    pygame.display.set_caption(name)
+    return screen
+def set_window_mid_pos():
+    os.environ['SDL_VIDEO_WINDOW_POS'] = "center"
 
 font_path = "undertale-font-rus-eng.otf"
 def blit_text(text, pos, color, size):

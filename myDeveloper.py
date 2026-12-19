@@ -16,7 +16,8 @@ def about_the_developer():
             max_x = size_text_line[0]
         sum_y += size_text_line[1]
     scr_size = (max_x, sum_y)
-    screen = pygame.display.set_mode(scr_size)
+    name = "О разработчике"
+    screen = myFunc.set_window(scr_size, name)
     screen.fill((60,0,60))
 
     for i in range(len(lines)):

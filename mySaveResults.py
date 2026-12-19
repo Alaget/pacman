@@ -1,8 +1,9 @@
-import pygame, myFunc, MyButtons
+import pygame, myFunc, MyButtons, pathlib
 
-def save_results(score):
+def save_results(score, num_level):
     scr_size = (600, 400)
-    screen = pygame.display.set_mode(scr_size)
+    name = f"Сохранение результата - {num_level} уровень"
+    screen = myFunc.set_window(scr_size, name)
 
     score_text = f"Набрано очков: {score}"
     size_score_text = 50
@@ -36,7 +37,11 @@ def save_results(score):
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
-                if 13 <= event.key <= 122 and event.key != 32:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_BACKSPACE:
+                    name = name[:-1]
+                elif 13 <= event.key <= 122 and event.key != 32:
                     if name == "---":
                         name = ""
                     name += chr(event.key)
@@ -49,7 +54,11 @@ def save_results(score):
                 if mouse_down:
                     button_text = buttons.get_down_button(mx, my)
                     if button_text == "Сохранить":
-                        records_file = open("records/Рекорды.txt", "r")
+                        path_record = f"records/records{num_level}.txt"
+                        if not pathlib.Path(path_record).is_file():
+                            records_file = open(path_record, "w")
+                            records_file.close()
+                        records_file = open(path_record, "r")
                         lines = records_file.readlines()
                         records_file.close()
                         paste = True
@@ -60,7 +69,7 @@ def save_results(score):
                                     lines.pop(i)
                                 else:
                                     paste = False 
-                        records_file = open("records/Рекорды.txt", "w")
+                        records_file = open(path_record, "w")
                         if paste:
                             lines.append(f"{name} {score}\n")
                             lines = sorted(lines, key=lambda rec: int(rec.split()[1]), reverse=True)

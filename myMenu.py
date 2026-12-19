@@ -1,9 +1,10 @@
-import pygame, MyButtons
+import pygame, MyButtons, myLevelSelect, myFunc
 
 
 def menu():
     scr_size = (600, 400)
-    screen = pygame.display.set_mode(scr_size)
+    name = "Меню"
+    screen = myFunc.set_window(scr_size, name)
 
     buttons = MyButtons.Buttons()
     pos_list = (60, 60)
@@ -32,20 +33,20 @@ def menu():
                     button_text = buttons.get_down_button(mx, my)
                     if button_text == "Игра":
                         import myGame
-                        myGame.game()
-                        pygame.display.set_mode(scr_size)
+                        myGame.game(myLevelSelect.level_select())
+                        myFunc.set_window(scr_size, name)
                     elif button_text == "Помощь":
                         import myHelp
                         myHelp.help()
-                        pygame.display.set_mode(scr_size)
+                        myFunc.set_window(scr_size, name)
                     elif button_text == "Рекорды":
                         import myRecordsTable
-                        myRecordsTable.records_table()
-                        pygame.display.set_mode(scr_size)
+                        myRecordsTable.records_table(myLevelSelect.level_select())
+                        myFunc.set_window(scr_size, name)
                     elif button_text == "О разработчике":
                         import myDeveloper
                         myDeveloper.about_the_developer()
-                        pygame.display.set_mode(scr_size)
+                        myFunc.set_window(scr_size, name)
                     elif button_text == "Выход":
                         running = False
                 mouse_down = False

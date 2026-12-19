@@ -1,7 +1,7 @@
 import pygame, myFunc, MyLabyrinth, MyEntities, mySaveResults
 
-def game():
-    fps = 60
+def game(num_level):
+    fps = 80
     std_speed_tile_in_sec = 11
     std_frames_move = fps / std_speed_tile_in_sec
     clock = pygame.time.Clock()
@@ -10,18 +10,20 @@ def game():
     tile_size = 8 * size_coeff
 
     lab = MyLabyrinth.Labyrinth(size_coeff)
-    ghosts_pos = lab.set_array("levels/level1.txt")
+    entities_pos = lab.set_array(f"levels/level{num_level}.txt")
     scr_size = [lab.m*tile_size, lab.n*tile_size]
-    screen = pygame.display.set_mode(scr_size)
+    name = f"{num_level} уровень"
+    screen = myFunc.set_window(scr_size, name)
     lab_img = lab.return_lab_img()    
 
-    pac = MyEntities.Pacman(20, 14, std_frames_move, lab, size_coeff)
+    pac_i, pac_j = entities_pos[0]
+    pac = MyEntities.Pacman(pac_i, pac_j, std_frames_move, lab, size_coeff)
 
     # углы: [4, 26], [4, 1], [31, 26], [31, 1],
-    ghosts_config = [{"path": "red.png", "start_pos": ghosts_pos[0], "tactic": MyEntities.tactic_chase, "partner_ind": None},
-                      {"path": "pink.png", "start_pos": ghosts_pos[1], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
-                      {"path": "blue.png", "start_pos": ghosts_pos[2], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
-                      {"path": "orange.png", "start_pos": ghosts_pos[3], "tactic": MyEntities.tactic_distance, "partner_ind": None}]
+    ghosts_config = [{"path": "red.png", "start_pos": entities_pos[1], "tactic": MyEntities.tactic_chase, "partner_ind": None},
+                      {"path": "pink.png", "start_pos": entities_pos[2], "tactic": MyEntities.tactic_foresight, "partner_ind": None},
+                      {"path": "blue.png", "start_pos": entities_pos[3], "tactic": MyEntities.tactic_teamwork, "partner_ind": 0},
+                      {"path": "orange.png", "start_pos": entities_pos[4], "tactic": MyEntities.tactic_distance, "partner_ind": None}]
     ghosts = MyEntities.Ghosts(ghosts_config, "sprites/ghosts/", std_frames_move, lab, size_coeff, pac)
 
     lives = 2
@@ -111,4 +113,4 @@ def game():
             running = False
         pygame.display.flip()
 
-    mySaveResults.save_results(score)
+    mySaveResults.save_results(score, num_level)

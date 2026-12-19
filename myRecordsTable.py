@@ -1,7 +1,10 @@
-import pygame, myFunc
+import pygame, myFunc, pathlib
 
-def records_table():
-    txt = open("records/Рекорды.txt", "r", encoding="utf-8")
+def records_table(num_level):
+    path_record = f"records/records{num_level}.txt"
+    if not pathlib.Path(path_record).is_file():
+        return
+    txt = open(path_record, "r", encoding="utf-8")
     lines = txt.readlines()
     txt.close()
     for i in range(len(lines)):
@@ -17,7 +20,8 @@ def records_table():
         sum_y += size_text_line[1]
     max_x += myFunc.get_size_text(" -  очков", size)[0]
     scr_size = (max_x, sum_y)
-    screen = pygame.display.set_mode(scr_size)
+    name = f"Таблица рекордов - {num_level} уровень"
+    screen = myFunc.set_window(scr_size, name)
     screen.fill((20,40,80))
     
     for i in range(len(lines)):

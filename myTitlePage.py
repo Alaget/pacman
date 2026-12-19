@@ -1,8 +1,9 @@
 import pygame, myFunc
 
 def title_page():
-    scr_size = (800, 800)
-    screen = pygame.display.set_mode(scr_size)
+    scr_size = (600, 400)
+    name = "Заставка"
+    screen = myFunc.set_window(scr_size, name)
 
     screen.fill((40,40,80))
 

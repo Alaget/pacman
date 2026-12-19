@@ -18,11 +18,11 @@ class Labyrinth:
                 array[i][j] = int(array[i][j])
                 if 2 <= array[i][j] <= 3:
                     dots += 1
-        ghosts_pos = lab_file.readline().split(';')
-        for i in range(len(ghosts_pos)):
-            ghosts_pos[i] = ghosts_pos[i].split()
+        entities_pos = lab_file.readline().split(';')
+        for i in range(len(entities_pos)):
+            entities_pos[i] = entities_pos[i].split()
             for j in range(2):
-                ghosts_pos[i][j] = int(ghosts_pos[i][j])
+                entities_pos[i][j] = int(entities_pos[i][j])
         self.ghost_house_pos = lab_file.readline().split()  # i1, j1, i2, j2
         for i in range(4):
             self.ghost_house_pos[i] = int(self.ghost_house_pos[i])
@@ -37,7 +37,7 @@ class Labyrinth:
         self.m = m
         self.dots = dots
 
-        return ghosts_pos
+        return entities_pos
 
     def return_lab_img(self):
         array = self.array
@@ -105,7 +105,7 @@ class Labyrinth:
                             screen.blit(pygame.transform.rotate(wall, 180), (j*tile_size, i*tile_size))
                             # if (not(down) and lab_array[i+1][j] == 5):
                             #     screen.blit(pygame.transform.rotate(w_up, 180), (j*tile_size, i*tile_size))
-                    if down and up:
+                    if (up or i == 0) and (down or i == n-1):
                         if (not left and right and j != 0) or (
                             (j == m-1 and not left) or (not(right or left) and (array[i][j-1] == 0 or array[i][j-1] == 5))):
                             screen.blit(pygame.transform.rotate(wall, 90), (j*tile_size, i*tile_size))

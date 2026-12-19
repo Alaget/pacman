@@ -19,6 +19,7 @@ class Entity:
         j = self.pos_j
         i = self.pos_i
         lab_m = self.lab.m
+        lab_n = self.lab.n
         if frame >= frames_speed-1:
             frame = 0
             if vector == 1:
@@ -31,8 +32,12 @@ class Entity:
                     j = lab_m
             elif vector == 3:
                 i += 1
+                if i == lab_n:
+                    i = -2
             elif vector == 4:
                 i -= 1
+                if i == -2:
+                    i = lab_n
 
         self.frame = frame
         self.pos_j = j
@@ -147,8 +152,10 @@ class Pacman(Entity):
         super().move()
         vec = self.vector
         j = self.pos_j
+        i = self.pos_i
         m = self.lab.m
-        if vec == -1 or 0 <= j <= m-1:
+        n = self.lab.n
+        if vec == -1 or (0 <= j <= m-1 and 0 <= i <= n-1):
             self.set_vector()
 
     def dot_event(self):
